@@ -7,6 +7,7 @@ import { MotionProvider } from "@/components/MotionProvider";
 import { buildWhatsAppLink, resolveWhatsAppNumber } from "@/lib/whatsapp";
 import { client } from "@/sanity/lib/client";
 import { siteSettingsQuery, type SiteSettings } from "@/sanity/lib/queries";
+import { SITE_SETTINGS_TAG } from "@/sanity/lib/tags";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -46,7 +47,11 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const settings = await client.fetch<SiteSettings | null>(siteSettingsQuery);
+  const settings = await client.fetch<SiteSettings | null>(
+    siteSettingsQuery,
+    {},
+    { next: { revalidate: 60, tags: [SITE_SETTINGS_TAG] } }
+  );
   const whatsappHref = buildWhatsAppLink(
     resolveWhatsAppNumber(settings),
     "Здравствуйте! Хочу узнать больше о товарах AyButik."

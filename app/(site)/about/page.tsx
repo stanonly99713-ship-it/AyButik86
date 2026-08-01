@@ -12,6 +12,7 @@ import {
   type HomePage,
   type SiteSettings,
 } from "@/sanity/lib/queries";
+import { HOME_PAGE_TAG, SITE_SETTINGS_TAG } from "@/sanity/lib/tags";
 
 export const metadata: Metadata = {
   title: "О магазине",
@@ -21,8 +22,16 @@ export const metadata: Metadata = {
 
 export default async function AboutPage() {
   const [homePage, settings] = await Promise.all([
-    client.fetch<HomePage | null>(homePageQuery),
-    client.fetch<SiteSettings | null>(siteSettingsQuery),
+    client.fetch<HomePage | null>(
+      homePageQuery,
+      {},
+      { next: { revalidate: 60, tags: [HOME_PAGE_TAG] } }
+    ),
+    client.fetch<SiteSettings | null>(
+      siteSettingsQuery,
+      {},
+      { next: { revalidate: 60, tags: [SITE_SETTINGS_TAG] } }
+    ),
   ]);
 
   const whatsappHref =

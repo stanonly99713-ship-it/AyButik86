@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ProductGrid } from "@/components/ProductGrid";
 import { client } from "@/sanity/lib/client";
 import { productsQuery, type ProductListItem } from "@/sanity/lib/queries";
+import { PRODUCTS_TAG } from "@/sanity/lib/tags";
 
 export const metadata: Metadata = {
   title: "Премиальная посуда в Москве",
@@ -11,7 +12,11 @@ export const metadata: Metadata = {
 };
 
 export default async function CatalogPage() {
-  const products = await client.fetch<ProductListItem[]>(productsQuery);
+  const products = await client.fetch<ProductListItem[]>(
+    productsQuery,
+    {},
+    { next: { revalidate: 60, tags: [PRODUCTS_TAG] } }
+  );
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pb-16 pt-24 sm:px-10 md:pt-32">

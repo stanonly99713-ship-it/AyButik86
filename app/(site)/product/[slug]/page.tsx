@@ -15,9 +15,14 @@ import {
   type ProductDetail,
   type SiteSettings,
 } from "@/sanity/lib/queries";
+import { PRODUCTS_TAG, SITE_SETTINGS_TAG, productTag } from "@/sanity/lib/tags";
 
 const getProduct = cache((slug: string) =>
-  client.fetch<ProductDetail | null>(productBySlugQuery, { slug })
+  client.fetch<ProductDetail | null>(
+    productBySlugQuery,
+    { slug },
+    { next: { revalidate: 60, tags: [PRODUCTS_TAG, productTag(slug)] } }
+  )
 );
 
 type ProductPageProps = {
@@ -56,7 +61,11 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const { slug } = await params;
   const [product, settings] = await Promise.all([
     getProduct(slug),
-    client.fetch<SiteSettings | null>(siteSettingsQuery),
+    client.fetch<SiteSettings | null>(
+      siteSettingsQuery,
+      {},
+      { next: { revalidate: 60, tags: [SITE_SETTINGS_TAG] } }
+    ),
   ]);
 
   if (!product) {

@@ -12,6 +12,7 @@ import { GOLD_BUTTON_CLASS } from "@/lib/styles";
 import { buildWhatsAppLink, resolveWhatsAppNumber } from "@/lib/whatsapp";
 import { client } from "@/sanity/lib/client";
 import { siteSettingsQuery, type SiteSettings } from "@/sanity/lib/queries";
+import { SITE_SETTINGS_TAG } from "@/sanity/lib/tags";
 
 export const metadata: Metadata = {
   title: "Контакты",
@@ -29,7 +30,11 @@ interface ContactRow {
 }
 
 export default async function ContactsPage() {
-  const settings = await client.fetch<SiteSettings | null>(siteSettingsQuery);
+  const settings = await client.fetch<SiteSettings | null>(
+    siteSettingsQuery,
+    {},
+    { next: { revalidate: 60, tags: [SITE_SETTINGS_TAG] } }
+  );
   const whatsappNumber = resolveWhatsAppNumber(settings);
   const whatsappHref = buildWhatsAppLink(
     whatsappNumber,

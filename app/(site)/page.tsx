@@ -10,11 +10,30 @@ import {
   type HomePage,
   type SiteSettings,
 } from "@/sanity/lib/queries";
+import {
+  CATEGORIES_TAG,
+  HOME_PAGE_TAG,
+  PRODUCTS_TAG,
+  SITE_SETTINGS_TAG,
+} from "@/sanity/lib/tags";
 
 export default async function Home() {
   const [homePage, settings] = await Promise.all([
-    client.fetch<HomePage | null>(homePageQuery),
-    client.fetch<SiteSettings | null>(siteSettingsQuery),
+    client.fetch<HomePage | null>(
+      homePageQuery,
+      {},
+      {
+        next: {
+          revalidate: 60,
+          tags: [HOME_PAGE_TAG, PRODUCTS_TAG, CATEGORIES_TAG],
+        },
+      }
+    ),
+    client.fetch<SiteSettings | null>(
+      siteSettingsQuery,
+      {},
+      { next: { revalidate: 60, tags: [SITE_SETTINGS_TAG] } }
+    ),
   ]);
 
   const whatsappHref =
